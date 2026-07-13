@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Infografis Desa Baopana</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2canvas & jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        /* Sembunyikan elemen yang tidak aktif */
+        .tab-content { display: none; }
+        .tab-content.active { display: flex; }
+        .tab-btn.active { background-color: #2563eb; color: white; border-color: #2563eb; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+
+    <!-- Navbar / Header -->
+    <header class="bg-blue-800 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-5 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Portal Infografis Baopana</h1>
+            <p class="text-sm text-blue-200">Generator Data Desa</p>
+        </div>
+    </header>
+
+    <!-- Menu Navigasi (Tabs) -->
+    <div class="max-w-7xl mx-auto px-5 mt-6">
+        <div class="flex flex-wrap gap-2 border-b-2 border-gray-200 pb-4">
+            <button onclick="switchTab('demografi')" id="btn-demografi" class="tab-btn active px-4 py-2 bg-white border border-gray-300 rounded-lg font-semibold hover:bg-gray-50 transition">
+                1. Kependudukan (Tabel 1-3)
+            </button>
+            <button onclick="switchTab('pendidikan')" id="btn-pendidikan" class="tab-btn px-4 py-2 bg-white border border-gray-300 rounded-lg font-semibold hover:bg-gray-50 transition">
+                2. Pendidikan & Kesehatan (Tabel 4-5)
+            </button>
+            <button onclick="switchTab('ekonomi')" id="btn-ekonomi" class="tab-btn px-4 py-2 bg-white border border-gray-300 rounded-lg font-semibold hover:bg-gray-50 transition">
+                3. Ekonomi & Lahan (Tabel 6-9)
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="max-w-7xl mx-auto py-6 px-5">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: KEPENDUDUKAN (Demografi)            -->
+        <!-- ========================================== -->
+        <div id="demografi" class="tab-content active flex-col lg:flex-row gap-8">
+            <!-- Form Input -->
+            <div class="w-full lg:w-1/3 bg-white p-6 rounded-xl shadow border border-gray-200 h-fit">
+                <h2 class="text-xl font-bold mb-4 text-blue-700">Input Kependudukan</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Total Penduduk (Tabel 1)</label>
+                        <input type="number" id="inp-tot-penduduk" value="805" class="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500" oninput="updateDemografi()">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">Laki-laki</label>
+                            <input type="number" id="inp-laki" value="373" class="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500" oninput="updateDemografi()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-1">Perempuan</label>
+                            <input type="number" id="inp-perempuan" value="432" class="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500" oninput="updateDemografi()">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Usia Produktif 15-64 th (Tabel 2)</label>
+                        <input type="number" id="inp-produktif" value="488" class="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500" oninput="updateDemografi()">
+                    </div>
+                </div>
+                <div class="mt-6 flex gap-2">
+                    <button onclick="downloadImg('canvas-demografi', 'Demografi')" class="flex-1 bg-blue-600 text-white py-2 rounded font-bold hover:bg-blue-700">Unduh JPG</button>
+                    <button onclick="downloadPdf('canvas-demografi', 'Demografi')" class="flex-1 bg-red-500 text-white py-2 rounded font-bold hover:bg-red-600">Unduh PDF</button>
+                </div>
+            </div>
+
+            <!-- Preview Infografis -->
+            <div class="w-full lg:w-2/3 flex justify-center overflow-auto bg-gray-200 p-4 rounded-xl border">
+                <div id="canvas-demografi" class="bg-white w-[600px] p-8 relative shadow-sm">
+                    <div class="text-center border-b-4 border-blue-600 pb-4 mb-6">
+                        <h1 class="text-3xl font-black text-gray-800 uppercase">Demografi Baopana</h1>
+                        <p class="text-gray-500 font-medium">Berdasarkan Jenis Kelamin & Umur</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="col-span-2 bg-blue-600 rounded-xl p-6 text-center text-white">
+                            <h3 class="text-lg uppercase tracking-wider mb-2">Total Penduduk</h3>
+                            <div class="text-6xl font-bold"><span id="out-tot-penduduk">805</span> <span class="text-xl">Jiwa</span></div>
+                        </div>
+                        <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-5 text-center">
+                            <div class="text-4xl mb-2">👨🏽</div>
+                            <h3 class="font-bold text-blue-800 mb-1">Laki-Laki</h3>
+                            <div class="text-3xl font-black"><span id="out-laki">373</span></div>
+                        </div>
+                        <div class="bg-pink-50 border-2 border-pink-200 rounded-xl p-5 text-center">
+                            <div class="text-4xl mb-2">👩🏽</div>
+                            <h3 class="font-bold text-pink-800 mb-1">Perempuan</h3>
+                            <div class="text-3xl font-black"><span id="out-perempuan">432</span></div>
+                        </div>
+                        <div class="col-span-2 bg-yellow-100 border-2 border-yellow-300 rounded-xl p-5 text-center">
+                            <div class="text-4xl mb-2">⚙️</div>
+                            <h3 class="font-bold text-yellow-800 mb-1">Penduduk Usia Produktif (15-64 Tahun)</h3>
+                            <div class="text-3xl font-black"><span id="out-produktif">488</span> <span class="text-lg">Jiwa</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: PENDIDIKAN & KESEHATAN              -->
+        <!-- ========================================== -->
+        <div id="pendidikan" class="tab-content flex-col lg:flex-row gap-8">
+            <div class="w-full lg:w-1/3 bg-white p-6 rounded-xl shadow border border-gray-200 h-fit">
+                <h2 class="text-xl font-bold mb-4 text-emerald-700">Input Pendidikan & Kesehatan</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Tamat SD / Sederajat (Tabel 4)</label>
+                        <input type="number" id="inp-sd" value="242" class="w-full border p-2 rounded focus:ring-2 focus:ring-emerald-500" oninput="updatePendidikan()">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Tamat SMA / Sederajat</label>
+                        <input type="number" id="inp-sma" value="114" class="w-full border p-2 rounded focus:ring-2 focus:ring-emerald-500" oninput="updatePendidikan()">
+                    </div>
+                    <hr>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Memiliki Jaminan Kesehatan (Tabel 5)</label>
+                        <input type="number" id="inp-jamkes" value="57" class="w-full border p-2 rounded focus:ring-2 focus:ring-emerald-500" oninput="updatePendidikan()">
+                    </div>
+                </div>
+                <div class="mt-6 flex gap-2">
+                    <button onclick="downloadImg('canvas-pendidikan', 'Pendidikan')" class="flex-1 bg-emerald-600 text-white py-2 rounded font-bold hover:bg-emerald-700">Unduh JPG</button>
+                    <button onclick="downloadPdf('canvas-pendidikan', 'Pendidikan')" class="flex-1 bg-red-500 text-white py-2 rounded font-bold hover:bg-red-600">Unduh PDF</button>
+                </div>
+            </div>
+
+            <div class="w-full lg:w-2/3 flex justify-center overflow-auto bg-gray-200 p-4 rounded-xl border">
+                <div id="canvas-pendidikan" class="bg-white w-[600px] p-8 relative shadow-sm border-t-8 border-emerald-600">
+                    <div class="text-center mb-8">
+                        <h1 class="text-3xl font-black text-emerald-800 uppercase">Kualitas SDM Desa</h1>
+                        <p class="text-gray-500 font-medium">Pendidikan & Jaminan Kesehatan</p>
+                    </div>
+                    <div class="space-y-6">
+                        <!-- Card Pendidikan -->
+                        <div class="bg-gray-50 border border-gray-200 p-5 rounded-lg flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="text-5xl">🎒</div>
+                                <div>
+                                    <h3 class="font-bold text-gray-700 text-lg">Tamat SD / Sederajat</h3>
+                                    <p class="text-sm text-gray-500">Ijazah tertinggi ditamatkan</p>
+                                </div>
+                            </div>
+                            <div class="text-4xl font-black text-emerald-600"><span id="out-sd">242</span></div>
+                        </div>
+
+                        <div class="bg-gray-50 border border-gray-200 p-5 rounded-lg flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="text-5xl">🎓</div>
+                                <div>
+                                    <h3 class="font-bold text-gray-700 text-lg">Tamat SMA / Sederajat</h3>
+                                    <p class="text-sm text-gray-500">Ijazah tertinggi ditamatkan</p>
+                                </div>
+                            </div>
+                            <div class="text-4xl font-black text-emerald-600"><span id="out-sma">114</span></div>
+                        </div>
+
+                        <!-- Card Kesehatan -->
+                        <div class="bg-red-50 border border-red-200 p-5 rounded-lg flex items-center justify-between mt-8">
+                            <div class="flex items-center gap-4">
+                                <div class="text-5xl">🏥</div>
+                                <div>
+                                    <h3 class="font-bold text-red-800 text-lg">Jaminan Kesehatan</h3>
+                                    <p class="text-sm text-red-600">Penduduk yang memiliki asuransi/BPJS</p>
+                                </div>
+                            </div>
+                            <div class="text-4xl font-black text-red-600"><span id="out-jamkes">57</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: EKONOMI & LAHAN                     -->
+        <!-- ========================================== -->
+        <div id="ekonomi" class="tab-content flex-col lg:flex-row gap-8">
+            <div class="w-full lg:w-1/3 bg-white p-6 rounded-xl shadow border border-gray-200 h-fit">
+                <h2 class="text-xl font-bold mb-4 text-amber-700">Input Ekonomi & Lahan</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Luas Lahan (m²) (Tabel 7)</label>
+                        <input type="number" id="inp-luas" value="372205" class="w-full border p-2 rounded focus:ring-2 focus:ring-amber-500" oninput="updateEkonomi()">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">KK Pemilik Lahan</label>
+                        <input type="number" id="inp-kk-lahan" value="107" class="w-full border p-2 rounded focus:ring-2 focus:ring-amber-500" oninput="updateEkonomi()">
+                    </div>
+                    <hr>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Total Ternak Babi (Tabel 6)</label>
+                        <input type="number" id="inp-babi" value="89" class="w-full border p-2 rounded focus:ring-2 focus:ring-amber-500" oninput="updateEkonomi()">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Pengusaha Tuak/Arak (Tabel 9)</label>
+                        <input type="number" id="inp-arak" value="2" class="w-full border p-2 rounded focus:ring-2 focus:ring-amber-500" oninput="updateEkonomi()">
+                    </div>
+                </div>
+                <div class="mt-6 flex gap-2">
+                    <button onclick="downloadImg('canvas-ekonomi', 'EkonomiLahan')" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold hover:bg-amber-700">Unduh JPG</button>
+                    <button onclick="downloadPdf('canvas-ekonomi', 'EkonomiLahan')" class="flex-1 bg-red-500 text-white py-2 rounded font-bold hover:bg-red-600">Unduh PDF</button>
+                </div>
+            </div>
+
+            <div class="w-full lg:w-2/3 flex justify-center overflow-auto bg-gray-200 p-4 rounded-xl border">
+                <div id="canvas-ekonomi" class="bg-amber-50 w-[600px] p-8 relative shadow-sm border border-amber-200">
+                    <div class="text-center mb-6">
+                        <div class="inline-block bg-amber-600 text-white px-6 py-2 rounded-full font-bold text-xl uppercase mb-2">Potensi Ekonomi</div>
+                        <h1 class="text-2xl font-black text-amber-900">Pertanian & Peternakan</h1>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- Lahan -->
+                        <div class="col-span-2 bg-white rounded-xl p-6 shadow border border-amber-100 flex items-center justify-between">
+                            <div>
+                                <div class="text-sm font-bold text-gray-500 uppercase">Total Luas Lahan</div>
+                                <div class="text-4xl font-black text-green-700 mt-1"><span id="out-luas">372.205</span> <span class="text-lg">m²</span></div>
+                            </div>
+                            <div class="text-5xl">🌾</div>
+                        </div>
+
+                        <!-- KK Lahan -->
+                        <div class="bg-white rounded-xl p-5 shadow border border-amber-100 text-center">
+                            <div class="text-4xl mb-2">🏡</div>
+                            <div class="text-2xl font-black text-amber-700"><span id="out-kk-lahan">107</span></div>
+                            <div class="text-sm font-bold text-gray-500 mt-1">KK Memiliki Lahan</div>
+                        </div>
+
+                        <!-- Ternak -->
+                        <div class="bg-white rounded-xl p-5 shadow border border-amber-100 text-center">
+                            <div class="text-4xl mb-2">🐖</div>
+                            <div class="text-2xl font-black text-amber-700"><span id="out-babi">89</span></div>
+                            <div class="text-sm font-bold text-gray-500 mt-1">Ekor Ternak Babi</div>
+                        </div>
+                        
+                        <!-- Usaha Arak -->
+                        <div class="col-span-2 bg-amber-800 rounded-xl p-5 shadow text-center text-white mt-2">
+                            <div class="text-lg font-medium">Pengusaha Industri Rumahan (Tuak/Arak)</div>
+                            <div class="text-4xl font-black text-yellow-300 mt-1"><span id="out-arak">2</span> <span class="text-xl text-white font-normal">Orang</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Formatter Angka Ribuan
+        function formatNum(num) {
+            return Number(num).toLocaleString('id-ID');
+        }
+
+        // Logic Ganti Tab (Menu)
+        function switchTab(tabId) {
+            // Sembunyikan semua tab
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            // Tampilkan tab yang dipilih
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active');
+        }
+
+        // Update Data Tab 1
+        function updateDemografi() {
+            document.getElementById('out-tot-penduduk').innerText = formatNum(document.getElementById('inp-tot-penduduk').value || 0);
+            document.getElementById('out-laki').innerText = formatNum(document.getElementById('inp-laki').value || 0);
+            document.getElementById('out-perempuan').innerText = formatNum(document.getElementById('inp-perempuan').value || 0);
+            document.getElementById('out-produktif').innerText = formatNum(document.getElementById('inp-produktif').value || 0);
+        }
+
+        // Update Data Tab 2
+        function updatePendidikan() {
+            document.getElementById('out-sd').innerText = formatNum(document.getElementById('inp-sd').value || 0);
+            document.getElementById('out-sma').innerText = formatNum(document.getElementById('inp-sma').value || 0);
+            document.getElementById('out-jamkes').innerText = formatNum(document.getElementById('inp-jamkes').value || 0);
+        }
+
+        // Update Data Tab 3
+        function updateEkonomi() {
+            document.getElementById('out-luas').innerText = formatNum(document.getElementById('inp-luas').value || 0);
+            document.getElementById('out-kk-lahan').innerText = formatNum(document.getElementById('inp-kk-lahan').value || 0);
+            document.getElementById('out-babi').innerText = formatNum(document.getElementById('inp-babi').value || 0);
+            document.getElementById('out-arak').innerText = formatNum(document.getElementById('inp-arak').value || 0);
+        }
+
+        // Konfigurasi Export
+        const exportOptions = { scale: 2.5, useCORS: true, backgroundColor: null };
+
+        // Fungsi Download JPG Dinamis
+        function downloadImg(canvasId, fileName) {
+            const el = document.getElementById(canvasId);
+            html2canvas(el, exportOptions).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Infografis_${fileName}.jpg`;
+                link.href = canvas.toDataURL('image/jpeg', 1.0);
+                link.click();
+            });
+        }
+
+        // Fungsi Download PDF Dinamis
+        function downloadPdf(canvasId, fileName) {
+            const el = document.getElementById(canvasId);
+            html2canvas(el, exportOptions).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                const pdfWidth = canvas.width / 2.5; 
+                const pdfHeight = canvas.height / 2.5;
+                const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [pdfWidth, pdfHeight] });
+                
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                pdf.save(`Infografis_${fileName}.pdf`);
+            });
+        }
+
+        // Inisialisasi format angka saat halaman dimuat
+        window.onload = () => {
+            updateDemografi();
+            updatePendidikan();
+            updateEkonomi();
+        };
+    </script>
+</body>
+</html>
